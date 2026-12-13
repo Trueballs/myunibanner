@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 // Removed unused Geist_Mono import
 import OnboardingModal from "@/components/OnboardingModal";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { getServerLanguage } from "@/lib/server-language";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -34,13 +35,14 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const lang = await getServerLanguage();
   return (
-    <html lang="en">
+    <html lang={lang === "no" ? "nb" : "en"}>
       <head>
         <script 
           async 
@@ -51,8 +53,8 @@ export default function RootLayout({
       <body
         className={`${geist.variable} ${lexend.variable} ${crimsonText.variable} font-lexend antialiased`}
       >
-        <OnboardingModal />
-        <LanguageProvider>
+        <LanguageProvider initialLang={lang}>
+          <OnboardingModal />
           {children}
         </LanguageProvider>
         <Analytics />

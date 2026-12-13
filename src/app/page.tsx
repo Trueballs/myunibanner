@@ -3,13 +3,23 @@
 
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { useLanguage } from "@/context/LanguageContext";
+import availability from "@/data/availability.json";
+import { ALL_UNIVERSITIES } from "@/data/universities";
 import HeroVisualization from "@/components/HeroVisualization";
 import showcase from "@/data/showcase.json";
 import { AnimatePresence,motion } from "framer-motion";
 import { X, ImageOff, Search, Scissors, Sparkles } from "lucide-react";
 import { useEffect,useState } from "react";
 
+// Schools users can actually pick (same rule as the onboarding picker).
+const liveSchools = ALL_UNIVERSITIES.flatMap(school => {
+  const asset = availability[school.domain as keyof typeof availability];
+  return asset?.available && asset.icon ? [{ school, icon: asset.icon }] : [];
+});
+
 export default function Home() {
+  const { tr } = useLanguage();
 
   const [selectedBanner, setSelectedBanner] = useState<string | null>(null);
 
@@ -54,8 +64,10 @@ export default function Home() {
               >
                 <h1 className="font-lexend font-extrabold leading-[1.1] tracking-tight text-[#1a1c20]
                   text-[32px] sm:text-[42px] md:text-[50px] lg:text-[60px] mb-10">
-                  The perfect finishing touch <br />
-                  for <span className="text-blue-600">your profile.</span>
+                  {tr(<>The perfect finishing touch <br />
+                  for <span className="text-blue-600">your profile.</span></>,
+                  <>Prikken over i-en <br />
+                  for <span className="text-blue-600">profilen din.</span></>)}
                 </h1>
 
                 <div className="w-full lg:w-max flex justify-center lg:justify-start group">
@@ -63,7 +75,7 @@ export default function Home() {
                     onClick={handleOpenOnboarding}
                     className="px-10 md:px-12 py-5 md:py-6 bg-blue-600 text-white font-bold text-[18px] md:text-[20px] rounded-full hover:bg-blue-700 transition-all duration-300 shadow-lg flex items-center justify-center gap-4 active:scale-95"
                   >
-                    Create your banner
+                    {tr("Create your banner", "Lag banneret ditt")}
                     <svg viewBox="0 0 24 24" className="w-6 md:w-7 h-6 md:h-7 fill-none stroke-current stroke-3" strokeWidth={3}>
                       <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -79,25 +91,26 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── LOGO CLOUD ── */}
-        <section className="w-full bg-transparent overflow-hidden py-0">
-          <div className="w-full max-w-7xl mx-auto px-6 md:px-12">
-            <div className="flex flex-wrap items-center justify-center gap-12 md:gap-20 opacity-30 grayscale contrast-125">
-              {[
-                { name: "BI", src: "/logos/bi gray.png" },
-                { name: "Reading", src: "/logos/reading gray.png" },
-                { name: "Imperial", src: "/logos/imper gray .png" },
-                { name: "NTNU", src: "/logos/ntnu gray.png" },
-              ].map((logo) => (
-                <div key={logo.name} className="flex items-center h-24 md:h-48">
-                  <img 
-                    src={logo.src} 
-                    alt={logo.name} loading="lazy" decoding="async"
-                    className="h-full w-auto object-contain max-w-[500px]" 
-                  />
-                </div>
+        {/* ── UNIVERSITIES ON THE PLATFORM ── */}
+        <section className="w-full bg-transparent overflow-hidden pt-12 pb-4 md:pt-16">
+          <div className="w-full max-w-5xl mx-auto px-6 md:px-12 text-center">
+            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+              {tr(<><span className="text-blue-600">{liveSchools.length} universities</span> on our site</>,
+                <><span className="text-blue-600">{liveSchools.length} universiteter</span> på siden vår</>)}
+            </h2>
+            <p className="mt-2 text-slate-500 text-base md:text-lg font-medium">
+              {tr("Across the UK and Norway. Pick yours and get a banner in minutes.",
+                "I Norge og Storbritannia. Velg ditt og få et banner på noen minutter.")}
+            </p>
+            <ul className="mx-auto mt-8 md:mt-10 flex max-w-[632px] flex-wrap items-center justify-center gap-3 md:gap-4" aria-label={tr("Universities on our site", "Universiteter på siden vår")}>
+              {liveSchools.map(({ school, icon }) => (
+                <li key={school.domain} title={school.name}
+                  className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <img src={icon} width={96} height={96} alt={school.name} loading="lazy" decoding="async"
+                    className="h-8 w-8 md:h-9 md:w-9 object-contain" />
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
@@ -106,18 +119,20 @@ export default function Home() {
           <div className="w-full max-w-7xl mx-auto px-6 md:px-12">
             <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
               <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-                Doing it yourself is a <span className="text-blue-600">grind</span>.
+                {tr(<>Doing it yourself is a <span className="text-blue-600">grind</span>.</>,
+                <>Å gjøre det selv er <span className="text-blue-600">et slit</span>.</>)}
               </h2>
               <p className="text-slate-500 text-xl md:text-2xl font-medium mt-6 leading-relaxed">
-                To make one decent LinkedIn banner by hand, you have to:
+                {tr("To make one decent LinkedIn banner by hand, you have to:",
+                  "For å lage ett ordentlig LinkedIn-banner for hånd må du:")}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
-                { icon: ImageOff, title: "Hunt for a campus photo", text: "Dig through Google Images for a high-resolution shot of your university that isn't blurry, watermarked or random." },
-                { icon: Search, title: "Track down the official logo", text: "Find a clean, correctly-coloured version of your school's logo, usually buried somewhere on their website." },
-                { icon: Scissors, title: "Fight with Photoshop", text: "Crop, layer and align everything to LinkedIn's exact banner size, then hope it actually looks professional." },
+                { icon: ImageOff, title: tr("Hunt for a campus photo", "Lete etter et campusbilde"), text: tr("Dig through Google Images for a high-resolution shot of your university that isn't blurry, watermarked or random.", "Grave gjennom Google Bilder etter et høyoppløselig bilde av universitetet ditt som ikke er uskarpt, vannmerket eller tilfeldig.") },
+                { icon: Search, title: tr("Track down the official logo", "Finne den offisielle logoen"), text: tr("Find a clean, correctly-coloured version of your school's logo, usually buried somewhere on their website.", "Finne en ren versjon av skolens logo med riktige farger, som regel gjemt et sted på nettsiden deres.") },
+                { icon: Scissors, title: tr("Fight with Photoshop", "Slite med Photoshop"), text: tr("Crop, layer and align everything to LinkedIn's exact banner size, then hope it actually looks professional.", "Beskjære, legge lag og justere alt til LinkedIns nøyaktige bannerstørrelse, og så håpe at det faktisk ser profesjonelt ut.") },
               ].map((step, i) => {
                 const Icon = step.icon;
                 return (
@@ -148,19 +163,20 @@ export default function Home() {
             >
               <div className="flex items-center gap-2 text-blue-100 font-semibold mb-5">
                 <Sparkles className="w-5 h-5" />
-                <span>One search. No Photoshop.</span>
+                <span>{tr("One search. No Photoshop.", "Ett søk. Ingen Photoshop.")}</span>
               </div>
               <h3 className="text-3xl md:text-4xl font-extrabold text-white leading-tight max-w-2xl">
-                Myunibanner does all of it in about a minute.
+                {tr("Myunibanner does all of it in about a minute.", "Myunibanner gjør alt dette på omtrent ett minutt.")}
               </h3>
               <p className="text-blue-100 text-xl font-medium mt-5 max-w-xl leading-relaxed">
-                Search your school, pick a layout, and download a professional banner. The photo and the logo are already built in.
+                {tr("Search your school, pick a layout, and download a professional banner. The photo and the logo are already built in.",
+                  "Søk opp skolen din, velg en layout og last ned et profesjonelt banner. Bildet og logoen er allerede på plass.")}
               </p>
               <button
                 onClick={handleOpenOnboarding}
                 className="mt-10 bg-white text-blue-600 font-bold text-lg px-10 py-4 rounded-full hover:scale-[1.03] transition-transform"
               >
-                Create your banner
+                {tr("Create your banner", "Lag banneret ditt")}
               </button>
             </motion.div>
           </div>
@@ -170,7 +186,8 @@ export default function Home() {
         <section className="bg-transparent w-full py-12 md:py-24 overflow-hidden">
           <div className="w-full max-w-7xl mx-auto px-6 md:px-12 text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
-              Banners that <span className="text-blue-600">Myunibanner</span> created
+              {tr(<>Banners that <span className="text-blue-600">Myunibanner</span> created</>,
+              <>Bannere laget med <span className="text-blue-600">Myunibanner</span></>)}
             </h2>
           </div>
           
@@ -225,18 +242,22 @@ export default function Home() {
             {/* Content Only */}
             <div className="flex flex-col items-center text-center max-w-3xl">
               <h2 className="text-4xl md:text-[50px] font-extrabold tracking-tight text-slate-900 mb-8 leading-[1.1]">
-                <span className="text-blue-600">Transform your profile</span> <br />
-                with just one click
+                {tr(<><span className="text-blue-600">Transform your profile</span> <br />
+                with just one click</>,
+                <><span className="text-blue-600">Gi profilen din et løft</span> <br />
+                med ett klikk</>)}
               </h2>
               <p className="text-xl md:text-3xl text-slate-500 font-medium mb-12 leading-relaxed">
-                Join other students building <br />
-                truly professional LinkedIn profiles.
+                {tr(<>Join other students building <br />
+                truly professional LinkedIn profiles.</>,
+                <>Bli med andre studenter som bygger <br />
+                virkelig profesjonelle LinkedIn-profiler.</>)}
               </p>
               <button
                 onClick={() => window.dispatchEvent(new CustomEvent("lnbg_open_onboarding"))}
                 className="px-12 py-6 bg-blue-600 text-white font-bold text-[20px] rounded-full hover:bg-blue-700 transition-all duration-300 shadow-lg flex items-center justify-center gap-4 active:scale-95"
               >
-                Try it now
+                {tr("Try it now", "Prøv nå")}
                 <svg viewBox="0 0 24 24" className="w-7 h-7 fill-none stroke-current stroke-3" strokeWidth={3}>
                   <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -265,7 +286,7 @@ export default function Home() {
               className="relative w-full max-w-6xl aspect-[3/1] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white"
               onClick={(e) => e.stopPropagation()}
             >
-              <img src={selectedBanner} alt="Focused Banner" className="w-full h-full object-cover" />
+              <img src={selectedBanner} alt={tr("Focused Banner", "Banner i fokus")} className="w-full h-full object-cover" />
               <button 
                 onClick={() => setSelectedBanner(null)}
                 className="absolute top-6 right-6 p-3 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full text-white transition-all hover:scale-110 active:scale-90"

@@ -4,9 +4,11 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function NotFound() {
   const router = useRouter();
+  const { tr } = useLanguage();
 
   useEffect(() => {
     // Redirect to home page immediately or after a short delay
@@ -24,10 +26,10 @@ export default function NotFound() {
         
         <div className="flex-1 flex flex-col items-center justify-center py-24 text-center">
             <h1 className="text-6xl md:text-8xl font-black text-[#1e2d78] uppercase tracking-tighter mb-4 font-[family-name:var(--font-playful)]">404</h1>
-            <p className="text-gray-500 font-bold uppercase text-xs tracking-[0.3em] mb-8">Page Not Found</p>
+            <p className="text-gray-500 font-bold uppercase text-xs tracking-[0.3em] mb-8">{tr("Page Not Found", "Fant ikke siden")}</p>
             <div className="w-12 h-1 bg-[#1e2d78]/10 mx-auto mb-8 rounded-full" />
             <p className="text-gray-400 font-medium max-w-xs mx-auto">
-                Redirecting you back to the home page...
+                {tr("Redirecting you back to the home page...", "Sender deg tilbake til forsiden...")}
             </p>
         </div>
 

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Assets are pre-sized at build time; banner export also needs native image elements. */
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import availability from "@/data/availability.json";
 import { ALL_UNIVERSITIES,University } from "@/data/universities";
 import { ChevronRight,Search,X } from "lucide-react";
@@ -16,6 +17,7 @@ export default function OnboardingModal() {
   const [campusSchool, setCampusSchool] = useState<University | null>(null);
   const [recent, setRecent] = useState<string | null>(null);
   const router = useRouter();
+  const { tr } = useLanguage();
 
   useEffect(() => {
     const open = () => {
@@ -59,14 +61,14 @@ export default function OnboardingModal() {
       <div className="flex max-h-[85dvh] flex-col bg-white text-slate-900">
         <div className="flex items-start justify-between gap-4 p-6 pb-4">
           <div>
-            <h2 id="school-picker-title" className="text-2xl font-bold">{campusSchool ? "Choose your campus" : "Find your university"}</h2>
-            <p className="mt-1 text-sm text-slate-500">{campusSchool?.name || "Pick your school, customise your banner, and download."}</p>
+            <h2 id="school-picker-title" className="text-2xl font-bold">{campusSchool ? tr("Choose your campus", "Velg campus") : tr("Find your university", "Finn universitetet ditt")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{campusSchool?.name || tr("Pick your school, customise your banner, and download.", "Velg skolen din, tilpass banneret og last ned.")}</p>
           </div>
-          <button type="button" onClick={close} aria-label="Close university picker" className="rounded-full p-2 hover:bg-slate-100"><X size={20} /></button>
+          <button type="button" onClick={close} aria-label={tr("Close university picker", "Lukk skolevelgeren")} className="rounded-full p-2 hover:bg-slate-100"><X size={20} /></button>
         </div>
         {campusSchool ? (
           <div className="overflow-y-auto p-6 pt-0">
-            <button type="button" onClick={() => setCampusSchool(null)} className="mb-4 text-sm font-semibold text-blue-600">← All universities</button>
+            <button type="button" onClick={() => setCampusSchool(null)} className="mb-4 text-sm font-semibold text-blue-600">{tr("← All universities", "← Alle universiteter")}</button>
             {campusSchool.campuses?.map(campus => (
               <button type="button" key={campus} onClick={() => go(campusSchool, campus)} className="mb-2 flex w-full items-center justify-between rounded-xl border border-slate-200 p-4 text-left hover:bg-blue-50">
                 {campus}<ChevronRight size={18} />
@@ -76,19 +78,19 @@ export default function OnboardingModal() {
         ) : <>
           <div className="space-y-3 px-6 pb-4">
             <label className="relative block">
-              <span className="sr-only">Search universities or campuses</span>
+              <span className="sr-only">{tr("Search universities or campuses", "Søk etter universitet eller campus")}</span>
               <Search className="absolute left-4 top-3.5 text-slate-400" size={20} />
               <input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)}
                 onKeyDown={event => { if (event.key === 'Enter') { const school = schools.find(s => availability[s.domain as keyof typeof availability].available); if (school) choose(school); } }}
-                placeholder="University, abbreviation or campus…" className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 focus:border-blue-600 focus:outline-2 focus:outline-blue-200" />
+                placeholder={tr("University, abbreviation or campus…", "Universitet, forkortelse eller campus…")} className="w-full rounded-xl border border-slate-200 py-3 pl-12 pr-4 focus:border-blue-600 focus:outline-2 focus:outline-blue-200" />
             </label>
-            <label className="flex items-center gap-3 text-sm text-slate-600">Country
+            <label className="flex items-center gap-3 text-sm text-slate-600">{tr("Country", "Land")}
               <select value={country} onChange={event => setCountry(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-200 p-2">
-                <option value="">All countries</option><option>United Kingdom</option><option>Norway</option>
+                <option value="">{tr("All countries", "Alle land")}</option><option value="United Kingdom">{tr("United Kingdom", "Storbritannia")}</option><option value="Norway">{tr("Norway", "Norge")}</option>
               </select>
             </label>
           </div>
-          <div className="overflow-y-auto border-t border-slate-100" aria-label="University results">
+          <div className="overflow-y-auto border-t border-slate-100" aria-label={tr("University results", "Søkeresultater")}>
             {schools.map(school => {
               const asset = availability[school.domain as keyof typeof availability];
               return <button type="button" key={school.domain} disabled={!asset.available} onClick={() => choose(school)}
@@ -97,14 +99,14 @@ export default function OnboardingModal() {
                   {asset.icon ? <img src={asset.icon} width={96} height={96} loading="lazy" alt="" className="h-9 w-9 object-contain" /> : (school.short || school.name).slice(0, 3).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{school.name}</span>
-                  <span className="block text-xs text-slate-500">{school.domain === recent ? "Your recent university" : asset.photoCount === 0 ? "Logo available · upload your own campus photo" : school.country}</span>
+                  <span className="block text-xs text-slate-500">{school.domain === recent ? tr("Your recent university", "Ditt sist brukte universitet") : asset.photoCount === 0 ? tr("Logo available · upload your own campus photo", "Logo tilgjengelig · last opp ditt eget campusbilde") : school.country === "Norway" ? tr("Norway", "Norge") : tr("United Kingdom", "Storbritannia")}</span>
                 </span>
                 {asset.available && <ChevronRight size={18} />}
               </button>;
             })}
-            {schools.length === 0 && <p className="p-6 text-sm text-slate-500" role="status">No universities match your search. Try another name or country.</p>}
+            {schools.length === 0 && <p className="p-6 text-sm text-slate-500" role="status">{tr("No universities match your search. Try another name or country.", "Ingen universiteter passer søket. Prøv et annet navn eller land.")}</p>}
           </div>
-          <div className="p-4 text-center text-sm"><a className="font-semibold text-blue-600 underline" href="mailto:oscar.w.skaarderud@gmail.com?subject=University%20asset%20request">Missing your school or campus? Request it here</a></div>
+          <div className="p-4 text-center text-sm"><a className="font-semibold text-blue-600 underline" href="mailto:oscar.w.skaarderud@gmail.com?subject=University%20asset%20request">{tr("Missing your school or campus? Request it here", "Mangler skolen eller campuset ditt? Be om det her")}</a></div>
         </>}
       </div>
     </dialog>
