@@ -92,23 +92,30 @@ export default function Home() {
         </section>
 
         {/* ── UNIVERSITIES ON THE PLATFORM ── */}
-        <section className="w-full bg-transparent overflow-hidden pt-12 pb-4 md:pt-16">
-          <div className="w-full max-w-5xl mx-auto px-6 md:px-12 text-center">
-            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
-              {tr(<><span className="text-blue-600">{liveSchools.length} universities</span> on our site</>,
-                <><span className="text-blue-600">{liveSchools.length} universiteter</span> på siden vår</>)}
-            </h2>
-            <p className="mt-2 text-slate-500 text-base md:text-lg font-medium">
-              {tr("Across the UK and Norway. Pick yours and get a banner in minutes.",
-                "I Norge og Storbritannia. Velg ditt og få et banner på noen minutter.")}
-            </p>
-            <ul className="mx-auto mt-8 md:mt-10 flex max-w-[632px] flex-wrap items-center justify-center gap-3 md:gap-4" aria-label={tr("Universities on our site", "Universiteter på siden vår")}>
-              {liveSchools.map(({ school, icon }) => (
-                <li key={school.domain} title={school.name}
-                  className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
-                  <img src={icon} width={96} height={96} alt={school.name} loading="lazy" decoding="async"
-                    className="h-8 w-8 md:h-9 md:w-9 object-contain" />
-                </li>
+        <section className="bg-transparent w-full pt-16 pb-8 md:pt-20 md:pb-12">
+          <div className="w-full max-w-7xl mx-auto px-6 md:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
+              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+                {tr(<><span className="text-blue-600">{liveSchools.length} universities</span> on our site</>,
+                  <><span className="text-blue-600">{liveSchools.length} universiteter</span> på siden vår</>)}
+              </h2>
+              <p className="text-slate-500 text-xl md:text-2xl font-medium mt-6 leading-relaxed">
+                {tr("Across the UK and Norway. Pick yours and get a banner in minutes.",
+                  "I Norge og Storbritannia. Velg ditt og få et banner på noen minutter.")}
+              </p>
+            </div>
+            <ul className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-9 gap-2 sm:gap-3 md:gap-4" aria-label={tr("Universities on our site", "Universiteter på siden vår")}>
+              {liveSchools.map(({ school, icon }, i) => (
+                <motion.li key={school.domain} title={school.name}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: (i % 9) * 0.04, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="bg-white/80 backdrop-blur-md rounded-2xl md:rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.04)] border border-white flex flex-col items-center justify-center gap-2 md:gap-3 px-1 py-3 sm:py-4 md:py-6 transition-transform duration-300 hover:-translate-y-1">
+                  <img src={icon} width={96} height={96} alt="" loading="lazy" decoding="async"
+                    className="h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 object-contain" />
+                  <span className="w-full truncate text-center text-[11px] sm:text-xs md:text-[13px] font-semibold text-slate-700">{school.short || school.name}</span>
+                </motion.li>
               ))}
             </ul>
           </div>
